@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 public class DatagramIngressHandler extends IngressHandler<Message<?>> {
     private final InetAddress address;
     private final int port;
+    private final JsonProcessor jsonProcessor = new JsonProcessor();
     private DatagramSocket socket;
 
     public DatagramIngressHandler(InetAddress address, int port, Consumer<Message<?>> messageConsumer) {
@@ -53,10 +54,9 @@ public class DatagramIngressHandler extends IngressHandler<Message<?>> {
 
     protected void handle(DatagramPacket datagram) {
         // Deserialize message transmitted
-        JsonProcessor jsonProcessor = new JsonProcessor();
         Message<?> message;
         try {
-            message = jsonProcessor.deserialize(datagram.getData(), Message.class);
+            message = this.jsonProcessor.deserialize(datagram.getData(), Message.class);
         } catch (SerializationException exception) {
             System.err.println("[Ingress Datagram] Deserialization failed: " + exception.getMessage());
             return;

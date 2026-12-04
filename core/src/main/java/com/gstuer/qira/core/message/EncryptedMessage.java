@@ -1,7 +1,6 @@
 package com.gstuer.qira.core.message;
 
 import com.gstuer.qira.core.cryptography.signcryption.Decrypter;
-import com.gstuer.qira.core.serialization.JsonProcessor;
 import com.gstuer.qira.core.serialization.SerializationException;
 
 import java.io.Serial;
@@ -25,7 +24,7 @@ public class EncryptedMessage extends Message<byte[]> {
     }
 
     public Message<?> decrypt(Decrypter<?> decrypter) throws SignatureException, InvalidKeyException, SerializationException {
-        return new JsonProcessor().deserialize(decrypter.decrypt(this.getPayload()), Message.class);
+        return JSON_PROCESSOR.deserialize(decrypter.decrypt(this.getPayload()), Message.class);
     }
 
     @Override

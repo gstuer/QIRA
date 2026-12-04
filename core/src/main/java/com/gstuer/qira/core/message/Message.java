@@ -19,6 +19,8 @@ import java.util.Objects;
 public abstract class Message<T> implements Serializable, Signable, Encryptable {
     @Serial
     private static final long serialVersionUID = 5060347937847810073L;
+    // Shared, as each construction rebuilds all type adapters; Gson is thread-safe and skips static fields
+    static final JsonProcessor JSON_PROCESSOR = new JsonProcessor();
 
     private final String sourceAddress;
     private final String destinationAddress;
@@ -106,7 +108,7 @@ public abstract class Message<T> implements Serializable, Signable, Encryptable 
     public byte[] getSigningData() {
         String json;
         try {
-            json = new JsonProcessor(false).convertToJson(this);
+            json = JSON_PROCESSOR.convertToJson(this);
 
         } catch (SerializationException exception) {
             throw new IllegalStateException(exception);
@@ -118,7 +120,7 @@ public abstract class Message<T> implements Serializable, Signable, Encryptable 
     public byte[] getEncryptionData() {
         String json;
         try {
-            json = new JsonProcessor(false).convertToJson(this);
+            json = JSON_PROCESSOR.convertToJson(this);
         } catch (SerializationException exception) {
             throw new IllegalStateException(exception);
         }

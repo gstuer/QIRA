@@ -18,6 +18,7 @@ public class DatagramEgressHandler extends EgressHandler<Message<?>> {
     private final InetAddress address;
     private final int sourcePort;
     private final int destinationPort;
+    private final JsonProcessor jsonProcessor = new JsonProcessor();
     private DatagramSocket socket;
 
     public DatagramEgressHandler(InetAddress address, int sourcePort, int destinationPort, BlockingQueue<Message<?>> egressQueue) {
@@ -67,7 +68,7 @@ public class DatagramEgressHandler extends EgressHandler<Message<?>> {
         }
 
         try {
-            byte[] serialMessage = new JsonProcessor().serialize(message);
+            byte[] serialMessage = this.jsonProcessor.serialize(message);
             SocketAddress receiverSocketAddress = new InetSocketAddress(message.getDestination(), this.destinationPort);
             DatagramPacket packet = new DatagramPacket(serialMessage, serialMessage.length, receiverSocketAddress);
             this.socket.send(packet);
