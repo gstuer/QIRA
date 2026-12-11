@@ -1,5 +1,6 @@
 package com.gstuer.qira.core.cryptography.signature;
 
+import com.gstuer.qira.core.cryptography.BouncyCastle;
 import com.gstuer.qira.core.encapsulation.EncapsulationException;
 import com.gstuer.qira.core.encapsulation.KeyedMessageEncapsulator;
 import com.gstuer.qira.core.message.AuthenticatedMessage;
@@ -14,6 +15,11 @@ import java.util.Objects;
 public abstract class Authenticator<S extends Key, V extends Key> extends KeyedMessageEncapsulator<S, V> implements Signer<S>, Verifier<V> {
     @Serial
     private static final long serialVersionUID = -6368161093200916637L;
+
+    static {
+        // Some schemes and their keys require the provider of BouncyCastle, e.g. Falcon and SLH-DSA
+        BouncyCastle.register();
+    }
 
     @Override
     public V getVerificationKey() {

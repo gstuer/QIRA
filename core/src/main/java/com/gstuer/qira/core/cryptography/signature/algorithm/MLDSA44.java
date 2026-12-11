@@ -1,24 +1,10 @@
 package com.gstuer.qira.core.cryptography.signature.algorithm;
 
-import com.gstuer.qira.core.cryptography.EncodedKey;
-import com.gstuer.qira.core.cryptography.signature.Authenticator;
-import com.gstuer.qira.core.cryptography.signature.DigitalSignature;
+import com.gstuer.qira.core.cryptography.signature.JcaSignatureAuthenticator;
 import com.gstuer.qira.core.cryptography.signature.Signer;
 import com.gstuer.qira.core.cryptography.signature.Verifier;
 
 import java.io.Serial;
-import java.security.InvalidKeyException;
-import java.security.KeyFactory;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.NoSuchAlgorithmException;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.security.Signature;
-import java.security.SignatureException;
-import java.security.spec.InvalidKeySpecException;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
 
 /**
  * Represents a {@link Signer signer} and {@link Verifier verifier} based on the MLDSA44 signature scheme.
@@ -50,69 +36,10 @@ import java.security.spec.X509EncodedKeySpec;
  * verifier.setVerificationKey(publicKey);
  * }</pre>
  */
-public class MLDSA44 extends Authenticator<PrivateKey, PublicKey> {
+public class MLDSA44 extends JcaSignatureAuthenticator {
     public static final String ALGORITHM_IDENTIFIER = "ML-DSA-44";
     @Serial
     private static final long serialVersionUID = -1907703936797829099L;
-
-    @Override
-    public DigitalSignature sign(byte[] data) throws InvalidKeyException, SignatureException {
-        Signature signer;
-        try {
-            signer = Signature.getInstance(ALGORITHM_IDENTIFIER);
-        } catch (NoSuchAlgorithmException exception) {
-            // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
-            throw new UnsupportedOperationException(exception);
-        }
-        signer.initSign(this.getSigningKey());
-        signer.update(data);
-        return new DigitalSignature(signer.sign(), ALGORITHM_IDENTIFIER);
-    }
-
-    @Override
-    public void setSigningKey(EncodedKey encodedSigningKey) throws InvalidKeySpecException {
-        KeyFactory keyFactory;
-        try {
-            keyFactory = KeyFactory.getInstance(this.getAlgorithmIdentifier());
-        } catch (NoSuchAlgorithmException exception) {
-            // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
-            throw new UnsupportedOperationException(exception);
-        }
-        PrivateKey privateKey = keyFactory.generatePrivate(new PKCS8EncodedKeySpec(encodedSigningKey.getKey()));
-        this.setSigningKey(privateKey);
-    }
-
-    @Override
-    public boolean verify(byte[] data, DigitalSignature signature) {
-        Signature signer;
-        try {
-            signer = Signature.getInstance(ALGORITHM_IDENTIFIER);
-        } catch (NoSuchAlgorithmException exception) {
-            // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
-            throw new UnsupportedOperationException(exception);
-        }
-
-        try {
-            signer.initVerify(this.getVerificationKey());
-            signer.update(data);
-            return signer.verify(signature.getData());
-        } catch (InvalidKeyException | SignatureException e) {
-            return false;
-        }
-    }
-
-    @Override
-    public void setVerificationKey(EncodedKey encodedVerificationKey) throws InvalidKeySpecException {
-        KeyFactory keyFactory;
-        try {
-            keyFactory = KeyFactory.getInstance(this.getAlgorithmIdentifier());
-        } catch (NoSuchAlgorithmException exception) {
-            // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
-            throw new UnsupportedOperationException(exception);
-        }
-        PublicKey publicKey = keyFactory.generatePublic(new X509EncodedKeySpec(encodedVerificationKey.getKey()));
-        this.setVerificationKey(publicKey);
-    }
 
     @Override
     public String getAlgorithmIdentifier() {
@@ -120,24 +47,7 @@ public class MLDSA44 extends Authenticator<PrivateKey, PublicKey> {
     }
 
     @Override
-    public void initializeKeyPair() {
-        KeyPairGenerator keyPairGenerator;
-        try {
-            keyPairGenerator = KeyPairGenerator.getInstance(ALGORITHM_IDENTIFIER);
-        } catch (NoSuchAlgorithmException exception) {
-            // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
-            throw new IllegalStateException(exception);
-        }
-        KeyPair keyPair = keyPairGenerator.generateKeyPair();
-        this.setSigningKey(keyPair.getPrivate());
-        this.setVerificationKey(keyPair.getPublic());
-    }
-
-    @Override
-    public Verifier<PublicKey> getShareableVerifier() {
-        // Create new verifier from authenticator omitting the signing key
-        Verifier<PublicKey> verifier = new MLDSA44();
-        verifier.setVerificationKey(this.getVerificationKey());
-        return verifier;
+    protected MLDSA44 createInstance() {
+        return new MLDSA44();
     }
 }
