@@ -22,7 +22,9 @@ import java.util.Arrays;
 public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
     public static final String ALGORITHM_IDENTIFIER = "AES256GMAC";
     public static final int KEY_LENGTH = 256;
+    // The length of the tag in bits, as GMac expects it, and in bytes, as the tag is stored
     public static final int TAG_LENGTH = 128;
+    public static final int TAG_BYTE = TAG_LENGTH / Byte.SIZE;
     public static final int INITIALIZATION_VECTOR_BYTE = 16;
     @Serial
     private static final long serialVersionUID = 1932665552233124268L;
@@ -52,10 +54,14 @@ public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
 
     @Override
     public boolean verify(byte[] data, DigitalSignature signature) {
+        // A signature consists of the initialization vector and the tag only, so that no other one is accepted
+        if (signature.getData().length != INITIALIZATION_VECTOR_BYTE + TAG_BYTE) {
+            return false;
+        }
         ByteBuffer buffer = ByteBuffer.wrap(signature.getData());
         byte[] initializationVector = new byte[INITIALIZATION_VECTOR_BYTE];
         buffer.get(initializationVector);
-        byte[] signatureTag = new byte[TAG_LENGTH];
+        byte[] signatureTag = new byte[TAG_BYTE];
         buffer.get(signatureTag);
 
         // Initialize GMAC
@@ -65,7 +71,7 @@ public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
 
         // Verify Signature
         gmac.update(data, 0, data.length);
-        byte[] verifyTag = new byte[TAG_LENGTH];
+        byte[] verifyTag = new byte[TAG_BYTE];
         gmac.doFinal(verifyTag, 0);
         return Arrays.equals(signatureTag, verifyTag);
     }
@@ -97,11 +103,11 @@ public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
 
         // Generate Tag
         gmac.update(data, 0, data.length);
-        byte[] tag = new byte[TAG_LENGTH];
+        byte[] tag = new byte[TAG_BYTE];
         gmac.doFinal(tag, 0);
 
         // Prepend init vector to tag for serialization
-        byte[] signatureWithInitVector = ByteBuffer.allocate(INITIALIZATION_VECTOR_BYTE + TAG_LENGTH)
+        byte[] signatureWithInitVector = ByteBuffer.allocate(INITIALIZATION_VECTOR_BYTE + TAG_BYTE)
                 .put(initializationVector)
                 .put(tag)
                 .array();
