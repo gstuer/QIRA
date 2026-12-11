@@ -71,5 +71,26 @@ public abstract class AuthenticatorTest<T extends Authenticator<?, ?>> {
         assertEquals(verifier.getVerificationKey(), deserialVerifier.getVerificationKey());
     }
 
+    /**
+     * A shareable verifier, which holds the verification key only, verifies the signatures of its authenticator, also
+     * after it was serialized and deserialized as it is when it is shared. It rejects a signature of other data.
+     */
+    @Test
+    public void testShareableVerifierVerifiesSignatures() throws Throwable {
+        byte[] data = new byte[1500];
+        new Random().nextBytes(data);
+        byte[] otherData = data.clone();
+        otherData[0] ^= 1;
+        Authenticator<?, ?> authenticator = this.getAuthenticator();
+        DigitalSignature signature = authenticator.sign(data);
+        Verifier<?> verifier = authenticator.getShareableVerifier();
+        JsonProcessor jsonProcessor = new JsonProcessor();
+        Verifier<?> deserialVerifier = jsonProcessor.deserialize(jsonProcessor.serialize(verifier), Verifier.class);
+
+        assertTrue(verifier.verify(data, signature));
+        assertTrue(deserialVerifier.verify(data, signature));
+        assertFalse(verifier.verify(otherData, signature));
+    }
+
     protected abstract T constructAuthenticator();
 }

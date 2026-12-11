@@ -15,9 +15,9 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.Serial;
 import java.nio.ByteBuffer;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.util.Arrays;
 
 public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
     public static final String ALGORITHM_IDENTIFIER = "AES256GMAC";
@@ -64,16 +64,17 @@ public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
         byte[] signatureTag = new byte[TAG_BYTE];
         buffer.get(signatureTag);
 
-        // Initialize GMAC
+        // Initialize GMAC with the verification key, as a shareable verifier holds no signing key
         GMac gmac = new GMac(GCMBlockCipher.newInstance(AESEngine.newInstance()), TAG_LENGTH);
-        ParametersWithIV params = new ParametersWithIV(new KeyParameter(this.getSigningKey().getEncoded()), initializationVector);
+        ParametersWithIV params = new ParametersWithIV(new KeyParameter(this.getVerificationKey().getEncoded()), initializationVector);
         gmac.init(params);
 
-        // Verify Signature
+        // Verify Signature. The tags are compared in constant time, so that the time taken does not reveal how many
+        // leading bytes of a forged tag are correct.
         gmac.update(data, 0, data.length);
         byte[] verifyTag = new byte[TAG_BYTE];
         gmac.doFinal(verifyTag, 0);
-        return Arrays.equals(signatureTag, verifyTag);
+        return MessageDigest.isEqual(signatureTag, verifyTag);
     }
 
     @Override

@@ -10,6 +10,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.Serial;
 import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
@@ -80,8 +81,10 @@ public class HmacSHA256 extends Authenticator<SecretKey, SecretKey> {
         } catch (InvalidKeyException exception) {
             return false;
         }
-        DigitalSignature verificationSignature = new DigitalSignature(hmac.doFinal(data), this.getAlgorithmIdentifier());
-        return verificationSignature.equals(signature);
+        // The tags are compared in constant time, so that the time taken does not reveal how many leading bytes of a
+        // forged tag are correct
+        return this.getAlgorithmIdentifier().equals(signature.getAlgorithmIdentifier())
+                && MessageDigest.isEqual(hmac.doFinal(data), signature.getData());
     }
 
     @Override
