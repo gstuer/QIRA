@@ -29,7 +29,7 @@ public abstract class AuthenticatorTest<T extends Authenticator<?, ?>> {
         Authenticator<?, ?> authenticator = this.getAuthenticator();
 
         // Warm-up of JVM
-        for (int i = 0; i < 1000; i++)
+        for (int i = 0; i < this.getWarmUpIterations(); i++)
             authenticator.verify(data, authenticator.sign(data));
 
         // Create digital signature
@@ -93,4 +93,14 @@ public abstract class AuthenticatorTest<T extends Authenticator<?, ?>> {
     }
 
     protected abstract T constructAuthenticator();
+
+    /**
+     * Gets the number of signatures and verifications that warm up the JVM before the measured ones. A scheme whose
+     * signing takes long, e.g. SLH-DSA, lowers it, so that the test ends in reasonable time.
+     *
+     * @return the number of warm-up iterations.
+     */
+    protected int getWarmUpIterations() {
+        return 1000;
+    }
 }
