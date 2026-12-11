@@ -24,7 +24,9 @@ public class AES256GCM extends Signcrypter<SecretKey, SecretKey> {
     public static final String ALGORITHM_IDENTIFIER = "AES/GCM/NoPadding";
     public static final int KEY_LENGTH = 256;
     public static final int TAG_LENGTH = 128;
-    public static final int INITIALIZATION_VECTOR_BYTE = 16;
+    // 96 bits, as NIST SP 800-38D (Sec. 5.2.1.1) recommends: the IV forms the pre-counter block directly, whereas an IV
+    // of another length is hashed with GHASH first, and a longer random IV does not permit more invocations (Sec. 8.3)
+    public static final int INITIALIZATION_VECTOR_BYTE = 12;
 
     @Override
     public void initializeKeyPair() {

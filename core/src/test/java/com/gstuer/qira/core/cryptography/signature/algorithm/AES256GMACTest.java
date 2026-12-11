@@ -18,13 +18,13 @@ public class AES256GMACTest extends AuthenticatorTest<AES256GMAC> {
     }
 
     /**
-     * A signature consists of the initialization vector and the 128-bit tag, i.e. 16 bytes rather than 128.
+     * A signature consists of the 96-bit initialization vector and the 128-bit tag, i.e. 12 and 16 bytes.
      */
     @Test
     public void testSignatureConsistsOfInitializationVectorAndTag() {
         DigitalSignature signature = this.getAuthenticator().sign(this.data());
 
-        assertEquals(AES256GMAC.INITIALIZATION_VECTOR_BYTE + 16, signature.getData().length);
+        assertEquals(12 + 16, signature.getData().length);
     }
 
     /**

@@ -25,7 +25,9 @@ public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
     // The length of the tag in bits, as GMac expects it, and in bytes, as the tag is stored
     public static final int TAG_LENGTH = 128;
     public static final int TAG_BYTE = TAG_LENGTH / Byte.SIZE;
-    public static final int INITIALIZATION_VECTOR_BYTE = 16;
+    // 96 bits, as NIST SP 800-38D (Sec. 5.2.1.1) recommends: the IV forms the pre-counter block directly, whereas an IV
+    // of another length is hashed with GHASH first, and a longer random IV does not permit more invocations (Sec. 8.3)
+    public static final int INITIALIZATION_VECTOR_BYTE = 12;
     @Serial
     private static final long serialVersionUID = 1932665552233124268L;
 
