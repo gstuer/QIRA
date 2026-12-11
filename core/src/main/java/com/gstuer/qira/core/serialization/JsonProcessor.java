@@ -6,11 +6,16 @@ import com.google.gson.JsonParseException;
 import com.gstuer.qira.core.cryptography.signature.Verifier;
 import com.gstuer.qira.core.cryptography.signature.algorithm.AES256GMAC;
 import com.gstuer.qira.core.cryptography.signature.algorithm.HmacSHA256;
+import com.gstuer.qira.core.cryptography.signature.algorithm.Falcon1024;
+import com.gstuer.qira.core.cryptography.signature.algorithm.Falcon512;
 import com.gstuer.qira.core.cryptography.signature.algorithm.MLDSA44;
 import com.gstuer.qira.core.cryptography.signature.algorithm.MLDSA65;
 import com.gstuer.qira.core.cryptography.signature.algorithm.MLDSA87;
+import com.gstuer.qira.core.cryptography.signature.algorithm.SLHDSASHA2128f;
+import com.gstuer.qira.core.cryptography.signature.algorithm.SLHDSASHA2128s;
 import com.gstuer.qira.core.cryptography.signcryption.algorithm.AES256CCM;
 import com.gstuer.qira.core.cryptography.signcryption.algorithm.AES256GCM;
+import com.gstuer.qira.core.cryptography.signcryption.algorithm.AsconAEAD128;
 import com.gstuer.qira.core.cryptography.signcryption.algorithm.ChaCha20Poly1305;
 import com.gstuer.qira.core.encapsulation.KeyedMessageEncapsulator;
 import com.gstuer.qira.core.identity.query.EnforcerQuery;
@@ -96,11 +101,16 @@ public class JsonProcessor {
                 .registerSubtype(AES256CCM.class)
                 .registerSubtype(AES256GCM.class)
                 .registerSubtype(ChaCha20Poly1305.class)
+                .registerSubtype(AsconAEAD128.class)
                 .registerSubtype(AES256GMAC.class)
                 .registerSubtype(HmacSHA256.class)
                 .registerSubtype(MLDSA44.class)
                 .registerSubtype(MLDSA65.class)
                 .registerSubtype(MLDSA87.class)
+                .registerSubtype(Falcon512.class)
+                .registerSubtype(Falcon1024.class)
+                .registerSubtype(SLHDSASHA2128s.class)
+                .registerSubtype(SLHDSASHA2128f.class)
                 .recognizeSubtypes();
         builder.registerTypeAdapterFactory(encapsulatorAdapterFactory);
 
