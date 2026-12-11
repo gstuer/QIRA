@@ -1,6 +1,7 @@
 package com.gstuer.qira.core.cryptography.signature.algorithm;
 
 import com.gstuer.qira.core.cryptography.EncodedKey;
+import com.gstuer.qira.core.cryptography.Randomness;
 import com.gstuer.qira.core.cryptography.signature.Authenticator;
 import com.gstuer.qira.core.cryptography.signature.DigitalSignature;
 import com.gstuer.qira.core.cryptography.signature.Verifier;
@@ -12,7 +13,6 @@ import java.io.Serial;
 import java.security.InvalidKeyException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 
 public class HmacSHA256 extends Authenticator<SecretKey, SecretKey> {
@@ -22,15 +22,8 @@ public class HmacSHA256 extends Authenticator<SecretKey, SecretKey> {
 
     @Override
     public void initializeKeyPair() {
-        SecureRandom random;
-        try {
-            random = SecureRandom.getInstanceStrong();
-        } catch (NoSuchAlgorithmException exception) {
-            // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
-            throw new UnsupportedOperationException(exception);
-        }
         byte[] randomBytes = new byte[128];
-        random.nextBytes(randomBytes);
+        Randomness.get().nextBytes(randomBytes);
         SecretKeySpec keySpec = new SecretKeySpec(randomBytes, this.getAlgorithmIdentifier());
         this.setSigningKey(keySpec);
         this.setVerificationKey(keySpec);

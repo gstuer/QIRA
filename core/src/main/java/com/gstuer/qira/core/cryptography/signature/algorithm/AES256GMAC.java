@@ -1,6 +1,7 @@
 package com.gstuer.qira.core.cryptography.signature.algorithm;
 
 import com.gstuer.qira.core.cryptography.EncodedKey;
+import com.gstuer.qira.core.cryptography.Randomness;
 import com.gstuer.qira.core.cryptography.signature.Authenticator;
 import com.gstuer.qira.core.cryptography.signature.DigitalSignature;
 import com.gstuer.qira.core.cryptography.signature.Verifier;
@@ -17,7 +18,6 @@ import java.io.Serial;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 
 public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
     public static final String ALGORITHM_IDENTIFIER = "AES256GMAC";
@@ -34,7 +34,7 @@ public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
         KeyGenerator keyGenerator;
         try {
             keyGenerator = KeyGenerator.getInstance("AES");
-            keyGenerator.init(KEY_LENGTH, SecureRandom.getInstanceStrong());
+            keyGenerator.init(KEY_LENGTH, Randomness.get());
         } catch (NoSuchAlgorithmException exception) {
             // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
             throw new UnsupportedOperationException(exception);
@@ -87,15 +87,8 @@ public class AES256GMAC extends Authenticator<SecretKey, SecretKey> {
     }
 
     public DigitalSignature sign(byte[] data) {
-        SecureRandom random;
-        try {
-            random = SecureRandom.getInstanceStrong();
-        } catch (NoSuchAlgorithmException exception) {
-            // Thrown in case of a non-available secure random at platform
-            throw new UnsupportedOperationException(exception);
-        }
         byte[] initializationVector = new byte[INITIALIZATION_VECTOR_BYTE];
-        random.nextBytes(initializationVector);
+        Randomness.get().nextBytes(initializationVector);
 
         // Initialize GMAC
         GMac gmac = new GMac(GCMBlockCipher.newInstance(AESEngine.newInstance()), TAG_LENGTH);

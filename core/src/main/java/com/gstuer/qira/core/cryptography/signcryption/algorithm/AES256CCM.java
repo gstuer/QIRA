@@ -1,6 +1,7 @@
 package com.gstuer.qira.core.cryptography.signcryption.algorithm;
 
 import com.gstuer.qira.core.cryptography.EncodedKey;
+import com.gstuer.qira.core.cryptography.Randomness;
 import com.gstuer.qira.core.cryptography.signcryption.Signcrypter;
 
 import javax.crypto.AEADBadTagException;
@@ -16,7 +17,6 @@ import java.nio.ByteBuffer;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.security.SignatureException;
 import java.security.spec.InvalidKeySpecException;
 
@@ -31,7 +31,7 @@ public class AES256CCM extends Signcrypter<SecretKey, SecretKey> {
         KeyGenerator keyGenerator;
         try {
             keyGenerator = KeyGenerator.getInstance("AES");
-            keyGenerator.init(KEY_LENGTH, SecureRandom.getInstanceStrong());
+            keyGenerator.init(KEY_LENGTH, Randomness.get());
         } catch (NoSuchAlgorithmException exception) {
             // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
             throw new UnsupportedOperationException(exception);
@@ -82,17 +82,15 @@ public class AES256CCM extends Signcrypter<SecretKey, SecretKey> {
 
     @Override
     public byte[] encrypt(byte[] data) throws InvalidKeyException {
-        SecureRandom random;
         Cipher cipher;
         try {
             cipher = Cipher.getInstance(ALGORITHM_IDENTIFIER);
-            random = SecureRandom.getInstanceStrong();
         } catch (NoSuchAlgorithmException | NoSuchPaddingException exception) {
             // Since the algorithm is static, this exception might only be thrown in case of an incompatible platform
             throw new UnsupportedOperationException(exception);
         }
         byte[] initializationVector = new byte[INITIALIZATION_VECTOR_BYTE];
-        random.nextBytes(initializationVector);
+        Randomness.get().nextBytes(initializationVector);
         GCMParameterSpec gcmParameterSpec = new GCMParameterSpec(TAG_LENGTH, initializationVector);
 
 
